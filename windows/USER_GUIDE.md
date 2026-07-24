@@ -1,6 +1,6 @@
-# 📖 USER GUIDE — Windows
+# 🪟 USER GUIDE — Windows
 
-## WiFi Presence Detector on Windows
+> **macOS users:** see [macos/USER_GUIDE.md](../macos/USER_GUIDE.md)
 
 A complete step-by-step guide to setting up and running the WiFi Presence Detector on **Windows 10 / Windows 11**.
 
@@ -73,6 +73,8 @@ git clone https://github.com/r-samarth/wifi-phising.git
 cd wifi-phising
 ```
 
+Your Windows scripts are inside the `windows\` folder. Run all commands from the **project root** (`wifi-phising\`).
+
 **Option 2 — Download ZIP:**
 1. Go to [github.com/r-samarth/wifi-phising](https://github.com/r-samarth/wifi-phising)
 2. Click **Code → Download ZIP**
@@ -138,6 +140,8 @@ Open **Command Prompt** in the project folder, then:
 python windows\rssi_logger.py --output data\baseline_empty.csv --duration 120
 ```
 
+> ✅ Run this from the **project root folder** (`wifi-phising\`), not from inside `windows\`
+
 **What to do:**
 1. Start the command
 2. Walk **out of the room**
@@ -158,6 +162,8 @@ You'll see:
 python windows\rssi_logger.py --output data\baseline_occupied.csv --duration 120
 ```
 
+> ✅ Run from the **project root folder**
+
 **What to do:**
 1. Stay in the room
 2. **Walk back and forth actively**
@@ -168,11 +174,13 @@ python windows\rssi_logger.py --output data\baseline_occupied.csv --duration 120
 
 ## 7. Step 3 — Calibrate
 
-`calibrate.py` works on both Windows and macOS — run it from the **main project folder**:
+`calibrate.py` is in the **root folder** and works on both Windows and macOS:
 
 ```cmd
 python calibrate.py
 ```
+
+> ✅ Run from the **project root folder** (`wifi-phising\`)
 
 **Good output:**
 ```
@@ -200,6 +208,8 @@ Then repeat Steps 5 and 6.
 ```cmd
 python windows\live_detect.py
 ```
+
+> ✅ Run from the **project root folder**
 
 The dashboard takes over your terminal. Walk in and out of the room — the status flips within ~10 seconds.
 
@@ -324,4 +334,4 @@ A: Windows updates `netsh` every ~1 second. Some drivers round the percentage. I
 
 ---
 
-*For macOS instructions, see [USER_GUIDE.md](../USER_GUIDE.md)*
+*For macOS instructions → [macos/USER_GUIDE.md](../macos/USER_GUIDE.md)*

@@ -1,6 +1,8 @@
-# 📖 USER GUIDE — WiFi Presence Detector
+# 🍎 USER GUIDE — macOS
 
-A complete, step-by-step guide to setting up and using the WiFi Presence Detector on macOS.
+> **Windows users:** see [windows/USER_GUIDE.md](../windows/USER_GUIDE.md)
+
+A complete, step-by-step guide to setting up and running the WiFi Presence Detector on **macOS 12 Monterey and later**.
 
 ---
 
@@ -51,12 +53,12 @@ Person enters: signal: -54 -58 -51 -60 -53   (wobbly → high variance)
 
 ### Step A — Clone the project
 
-Open Terminal and run:
-
 ```bash
 git clone https://github.com/r-samarth/wifi-phising.git
 cd wifi-phising
 ```
+
+Your macOS scripts are inside the `macos/` folder. Run all commands from the **project root** (`wifi-phising/`).
 
 ### Step B — Install Python packages
 
@@ -99,7 +101,7 @@ mkdir -p data
 This records what the WiFi signal looks like when **nobody is in the room**.
 
 ```bash
-python3 rssi_logger.py --output data/baseline_empty.csv --duration 120
+python3 macos/rssi_logger.py --output data/baseline_empty.csv --duration 120
 ```
 
 **What to do:**
@@ -121,7 +123,7 @@ You'll see readings like:
 This records what the WiFi signal looks like when **a person is actively moving in the room**.
 
 ```bash
-python3 rssi_logger.py --output data/baseline_occupied.csv --duration 120
+python3 macos/rssi_logger.py --output data/baseline_occupied.csv --duration 120
 ```
 
 **What to do:**
@@ -141,6 +143,8 @@ This analyses both files and automatically sets the detection threshold.
 ```bash
 python3 calibrate.py
 ```
+
+> `calibrate.py` is in the **root folder** — it works for both macOS and Windows.
 
 **Good output looks like:**
 ```
@@ -171,7 +175,7 @@ rm -f data/baseline_empty.csv data/baseline_occupied.csv threshold.json
 ## 8. Step 4 — Run Live Detection Dashboard
 
 ```bash
-python3 live_detect.py
+python3 macos/live_detect.py
 ```
 
 The dashboard takes over your terminal. Walk in and out of the room — the status should flip within ~10 seconds.
@@ -302,3 +306,7 @@ A: Yes. Just keep the script running in a Terminal window. It uses very little C
 ---
 
 *Built with Python · Uses only macOS built-in tools · No special hardware required*
+
+---
+
+*For Windows instructions → [windows/USER_GUIDE.md](../windows/USER_GUIDE.md)*

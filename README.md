@@ -1,10 +1,72 @@
 # 📡 WiFi Presence Detector
 
 > Detect human presence using **only your existing WiFi router and laptop** — no extra hardware, no sensors, no cost.
->
-> Works on **macOS** and **Windows**.
 
-This project uses **WiFi signal strength (RSSI)** fluctuations to detect whether a person is present in a room. A human body absorbs and reflects WiFi signals differently than an empty room — this tool measures those changes in real time with a live terminal dashboard.
+---
+
+## 👇 Choose Your Platform
+
+<table>
+<tr>
+<td width="50%" align="center">
+
+### 🍎 macOS
+
+**Scripts folder:** `macos/`
+
+**Full guide:** [macos/USER_GUIDE.md](macos/USER_GUIDE.md)
+
+```bash
+# Run from the project root
+python3 macos/rssi_logger.py ...
+python3 calibrate.py
+python3 macos/live_detect.py
+```
+
+</td>
+<td width="50%" align="center">
+
+### 🪟 Windows
+
+**Scripts folder:** `windows\`
+
+**Full guide:** [windows/USER_GUIDE.md](windows/USER_GUIDE.md)
+
+```cmd
+:: Run from the project root
+python windows\rssi_logger.py ...
+python calibrate.py
+python windows\live_detect.py
+```
+
+</td>
+</tr>
+</table>
+
+---
+
+## 📁 Project Structure
+
+```
+wifi-phising/
+│
+├── 🍎 macos/
+│   ├── rssi_logger.py       ← macOS RSSI logger (uses system_profiler)
+│   ├── live_detect.py       ← macOS live dashboard
+│   └── USER_GUIDE.md        ← Full macOS setup guide
+│
+├── 🪟 windows/
+│   ├── rssi_logger.py       ← Windows RSSI logger (uses netsh)
+│   ├── live_detect.py       ← Windows live dashboard
+│   └── USER_GUIDE.md        ← Full Windows setup guide
+│
+├── calibrate.py             ← ✅ Shared — works on BOTH platforms
+├── requirements.txt         ← pandas, numpy, rich
+├── README.md
+└── data/                    ← Your CSV baselines go here (git-ignored)
+```
+
+> **`calibrate.py` is shared** — you always run it from the root folder, regardless of your OS.
 
 ---
 
@@ -13,81 +75,49 @@ This project uses **WiFi signal strength (RSSI)** fluctuations to detect whether
 ```
 [WiFi Router] ──── WiFi signals ────► [Laptop]
                                            │
-                             Reads RSSI every 1 second
-                             (system_profiler on Mac / netsh on Windows)
+                          Reads signal strength (RSSI) every 1s
+                          macOS: system_profiler | Windows: netsh
                                            │
-                          Rolling Standard Deviation (10 samples)
+                     Rolling Standard Deviation (10-sample window)
                                            │
-                    Std Dev > threshold → 🔴 PRESENCE DETECTED
-                    Std Dev ≤ threshold → 🟢 ROOM EMPTY
+              Std Dev > threshold → 🔴 PRESENCE DETECTED
+              Std Dev ≤ threshold → 🟢 ROOM EMPTY
 ```
 
-A moving human body causes the WiFi signal to fluctuate more than an empty room. The tool measures this fluctuation with a rolling 10-second window and compares it to a calibrated threshold.
-
----
-
-## 📁 Project Structure
-
-```
-wifi-phising/
-├── 📂 mac/                     ← macOS scripts
-│   (rssi_logger, live_detect, calibrate are in root)
-│
-├── 📂 windows/                 ← Windows scripts
-│   ├── rssi_logger.py          # Windows RSSI logger (uses netsh)
-│   ├── live_detect.py          # Windows live dashboard
-│   └── USER_GUIDE_WINDOWS.md  # Full Windows guide
-│
-├── rssi_logger.py              # macOS RSSI logger (uses system_profiler)
-├── calibrate.py                # Works on BOTH macOS and Windows
-├── live_detect.py              # macOS live dashboard
-├── USER_GUIDE.md               # Full macOS guide
-├── requirements.txt
-└── data/                       # Your CSV baselines go here (git-ignored)
-```
-
----
-
-## 🖥️ Choose Your Platform
-
-| | macOS | Windows |
-|---|---|---|
-| **RSSI method** | `system_profiler` / `wdutil` | `netsh wlan show interfaces` |
-| **Scripts folder** | Root (`/`) | `windows/` |
-| **Full guide** | [USER_GUIDE.md](USER_GUIDE.md) | [USER_GUIDE_WINDOWS.md](windows/USER_GUIDE_WINDOWS.md) |
-| **Requires sudo?** | No | No |
-| **Python needed** | Yes | Yes |
+A human body absorbs and reflects WiFi signals. This causes the signal to **wobble** when someone is present. The tool measures that wobble.
 
 ---
 
 ## ⚡ Quick Start — macOS
+
+> 📖 For full details → **[macos/USER_GUIDE.md](macos/USER_GUIDE.md)**
 
 ```bash
 # 1. Clone
 git clone https://github.com/r-samarth/wifi-phising.git
 cd wifi-phising
 
-# 2. Install dependencies
+# 2. Install packages
 pip install -r requirements.txt
 
-# 3. Empty room baseline (2 min) — leave the room while this runs
-python3 rssi_logger.py --output data/baseline_empty.csv --duration 120
+# 3. Empty room baseline — leave the room while this runs (2 min)
+python3 macos/rssi_logger.py --output data/baseline_empty.csv --duration 120
 
-# 4. Occupied room baseline (2 min) — walk around actively
-python3 rssi_logger.py --output data/baseline_occupied.csv --duration 120
+# 4. Occupied room baseline — walk around actively (2 min)
+python3 macos/rssi_logger.py --output data/baseline_occupied.csv --duration 120
 
-# 5. Calibrate
+# 5. Calibrate — auto-computes threshold
 python3 calibrate.py
 
 # 6. Live detection dashboard
-python3 live_detect.py
+python3 macos/live_detect.py
 ```
-
-📖 Full macOS guide → **[USER_GUIDE.md](USER_GUIDE.md)**
 
 ---
 
 ## ⚡ Quick Start — Windows
+
+> 📖 For full details → **[windows/USER_GUIDE.md](windows/USER_GUIDE.md)**
 
 Open **Command Prompt** or **PowerShell**:
 
@@ -96,23 +126,21 @@ Open **Command Prompt** or **PowerShell**:
 git clone https://github.com/r-samarth/wifi-phising.git
 cd wifi-phising
 
-:: 2. Install dependencies
+:: 2. Install packages
 pip install -r requirements.txt
 
-:: 3. Empty room baseline (2 min) — leave the room while this runs
+:: 3. Empty room baseline — leave the room while this runs (2 min)
 python windows\rssi_logger.py --output data\baseline_empty.csv --duration 120
 
-:: 4. Occupied room baseline (2 min) — walk around actively
+:: 4. Occupied room baseline — walk around actively (2 min)
 python windows\rssi_logger.py --output data\baseline_occupied.csv --duration 120
 
-:: 5. Calibrate (works on both platforms)
+:: 5. Calibrate — auto-computes threshold
 python calibrate.py
 
 :: 6. Live detection dashboard
 python windows\live_detect.py
 ```
-
-📖 Full Windows guide → **[USER_GUIDE_WINDOWS.md](windows/USER_GUIDE_WINDOWS.md)**
 
 ---
 
@@ -124,54 +152,50 @@ python windows\live_detect.py
 ╠══════════════════════════════════════════════════════════════╣
 ║  RSSI          -54 dBm                  ║  🔴 PRESENCE       ║
 ║  Signal Bar    ████████████░░░░░░░░░░░  ║  DETECTED          ║
-║  Rolling Std   3.21   ◄ above threshold ║                    ║
+║  Rolling Std   3.21                     ║                    ║
 ║  Threshold     2.80                     ║                    ║
-║  Window        10 samples               ║                    ║
 ╠══════════════════════════════════════════════════════════════╣
 ║  RSSI (60s)   ▁▂▃▃▄▅▅▆▅▄▃▃▂▂▃▄▅▆▇▇▆▅▄▃▂▁▂▃▃                ║
-║  Std Dev(60s) ▁▁▁▂▂▃▄▅▅▄▃▃▂▁▁▁▂▃▄▅▆▇▇▆▅▄▃▂▁                ║
 ╚══════════════════════════════════════════════════════════════╝
 ```
 
 ---
 
-## ⚙️ CLI Options
+## ⚙️ CLI Options (both platforms)
 
-### `rssi_logger.py` (both platforms)
-
+### `rssi_logger.py`
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--output` | `data/rssi_log.csv` | Output CSV file path |
-| `--duration` | `180` | Logging duration in seconds |
+| `--output` | `data/rssi_log.csv` | Output CSV file |
+| `--duration` | `180` | Duration in seconds |
 | `--interval` | `1.0` | Seconds between readings |
 
-### `live_detect.py` (both platforms)
-
+### `live_detect.py`
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--threshold` | from `threshold.json` | Manual std-dev threshold override |
-| `--window` | `10` | Rolling window size in samples |
+| `--threshold` | from `threshold.json` | Manual override |
+| `--window` | `10` | Rolling window size |
 | `--interval` | `1.0` | Seconds between readings |
 
 ---
 
-## ⚠️ Key Tips (Both Platforms)
+## ⚠️ Key Tips
 
-| Tip | Why it matters |
-|-----|---------------|
-| **Router and laptop in the same room** | Cross-room detection is unreliable with RSSI |
-| **Keep laptop completely still** | Moving it changes RSSI the same as a person |
-| **Actively walk around** during occupied baseline | Standing still = low variance = bad baseline |
-| **Recalibrate** if detection is poor | Different times of day, furniture changes affect it |
+| Tip | Why |
+|-----|-----|
+| **Router + laptop in the same room** | Cross-room detection is unreliable with RSSI |
+| **Keep laptop completely still** | Moving it triggers false positives |
+| **Walk around actively** for occupied baseline | Standing still won't create enough signal change |
+| **Re-calibrate** if detection seems off | Environment changes (furniture, time of day) affect it |
 
 ---
 
 ## 🔬 Want better accuracy?
 
 Upgrade to **CSI (Channel State Information)** using two ESP32 boards (~₹500 / ~$6 each):
-- Can detect breathing, fine gestures
+- Detects breathing and fine gestures
 - Works across rooms
-- Search: `ESP32 CSI human presence detection` for open-source toolkits
+- See: `ESP32 CSI human presence detection` on GitHub
 
 ---
 
