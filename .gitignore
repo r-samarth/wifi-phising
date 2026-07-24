@@ -1,0 +1,22 @@
+# Data files (collected locally — not committed)
+data/
+threshold.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+dist/
+build/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Virtual environments
+venv/
+.env/
+env/
